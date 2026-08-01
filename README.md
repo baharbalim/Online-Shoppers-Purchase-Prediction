@@ -57,8 +57,7 @@ Bu sinyaller, `model.js` içine JSON olarak gömülü olan **gerçek eğitilmiş
 ## 🚀 Yerelde Çalıştırma
 
 ```bash
-git clone https://github.com/<kullanici-adin>/<repo-adin>.git
-cd <repo-adin>
+git clone https: https://github.com/baharbalim/Online-Shoppers-Purchase-Prediction
 open index.html   # macOS, ya da çift tıkla (Windows/Linux)
 ```
 
