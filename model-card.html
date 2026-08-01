@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Online Alışveriş Niyeti Tahmin Modeli — Model Kartı</title>
+<meta name="description" content="Karar Ağacı tabanlı, tamamen istemci tarafında (client-side) çalışan online alışveriş satın alma niyeti tahmin modeli — teknik model kartı ve canlı çıkarım demosu." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="model-card.css" />
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="topbar__id">niyet-tahmini <b>/ decision-tree-v1</b></div>
+    <nav>
+      <a href="#genel-bakis">Genel Bakış</a>
+      <a href="#veri">Veri</a>
+      <a href="#degerlendirme">Değerlendirme</a>
+      <a href="#demo">Çıkarım</a>
+      <a href="#sinirlar">Sınırlar</a>
+    </nav>
+    <a class="topbar__gh" href="index.html">← Mağaza Demosu</a>
+  </div>
+</div>
+
+<header class="mcard-header" id="genel-bakis">
+  <div class="wrap">
+    <div class="tag-row">
+      <span class="tag tag--accent">İkili Sınıflandırma</span>
+      <span class="tag">Karar Ağacı</span>
+      <span class="tag">scikit-learn</span>
+      <span class="tag">MIT Lisansı</span>
+    </div>
+    <h1>Online Alışveriş Ziyaretçisinin Satın Alma Niyetini Tahmin Eden Model</h1>
+    <p class="dek">
+      Bir e-ticaret oturumunun davranışsal iz kayıtlarına (sayfa türleri, süreler, çıkış/hemen çıkma oranları)
+      bakarak ziyaretçinin satın alma yapıp yapmayacağını tahmin eden, <code>max_depth=5</code> ile
+      sınırlandırılmış ve sınıf dengesizliğine karşı ağırlıklandırılmış bir Karar Ağacı sınıflandırıcısı.
+      Model çıkarımı bu sayfada tamamen JavaScript ile, sunucuya veri gönderilmeden yapılır.
+    </p>
+
+    <div class="meta-table">
+      <div><div class="k">Veri Seti</div><div class="v">12.330 oturum<small>UCI ML Repository</small></div></div>
+      <div><div class="k">Özellik Sayısı</div><div class="v">17<small>10'u karar ağacında etkin</small></div></div>
+      <div><div class="k">Test Doğruluğu</div><div class="v">83.2%<small>2.466 örneklem</small></div></div>
+      <div><div class="k">ROC-AUC</div><div class="v">0.916<small>rastgele tahminden ≈ +0.42</small></div></div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="model-ozeti">
+  <div class="wrap grid-2">
+    <div class="doc-block">
+      <p class="section-num">01</p>
+      <h2>Model Özeti</h2>
+      <h4>Problem Tanımı</h4>
+      <p>
+        E-ticaret şirketleri, ziyaretçilerinin yalnızca küçük bir kısmının (bu veri setinde %15.5'i) satın alma
+        işlemiyle sonuçlanan oturumlar ürettiğini bilir. Bu modelin amacı, bir oturum <em>devam ederken</em> ölçülebilen
+        sinyallere bakarak o oturumun satın alma ile sonuçlanma olasılığını tahmin etmek ve bu bilgiyi
+        hedefli pazarlama, dinamik teşvik veya canlı destek yönlendirmesi gibi kararlarda kullanılabilir hale getirmektir.
+      </p>
+      <h4>Mimari Tercihi</h4>
+      <p>
+        Karar Ağacı; yorumlanabilirliği, kategorik ve sayısal verilerle doğrudan çalışabilmesi ve karar kurallarının
+        denetlenebilir olması nedeniyle tercih edildi. <code>max_depth=5</code> parametresi ile ağaç,
+        eğitim verisini ezberlemeden (overfitting) genel bir örüntü öğrenmeye zorlandı.
+        <code>class_weight="balanced"</code> parametresi ise azınlık sınıfı olan "satın alma" oturumlarının
+        model tarafından göz ardı edilmesini engellemek için eklendi.
+      </p>
+      <h4>Amaçlanan Kullanım</h4>
+      <ul>
+        <li>Eğitim ve portföy amaçlı bir uçtan uca makine öğrenmesi projesi olarak sunulmuştur.</li>
+        <li>Gerçek bir üretim ortamında kullanılmadan önce güncel trafik verisiyle yeniden eğitilmesi gerekir.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Hiperparametreler</h3>
+      <table class="field-table">
+        <tr><th>Parametre</th><th>Değer</th></tr>
+        <tr><td>algorithm</td><td>DecisionTreeClassifier</td></tr>
+        <tr><td>max_depth</td><td>5</td></tr>
+        <tr><td>class_weight</td><td>balanced</td></tr>
+        <tr><td>random_state</td><td>42</td></tr>
+        <tr><td>train / test split</td><td>%80 / %20 (stratified)</td></tr>
+        <tr><td>cross-validation</td><td>5-fold, ort. 0.843 doğruluk</td></tr>
+        <tr><td>toplam düğüm / yaprak</td><td>59 düğüm / 30 yaprak</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="veri">
+  <div class="wrap">
+    <p class="section-num">02</p>
+    <h2>Veri Seti</h2>
+    <p class="intro">
+      UCI Machine Learning Repository'de yayınlanan Online Shoppers Purchasing Intention veri seti,
+      bir yıl boyunca farklı ziyaretçilere ait 12.330 benzersiz oturumu içerir. Her satır bir oturumu,
+      her sütun o oturuma ait bir davranışsal veya teknik ölçümü temsil eder.
+    </p>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Öne Çıkan Alanlar</h3>
+        <table class="field-table">
+          <tr><th>Alan</th><th>Açıklama</th></tr>
+          <tr><td>PageValues</td><td>Sayfanın Google Analytics ortalama parasal değeri</td></tr>
+          <tr><td>ProductRelated(_Duration)</td><td>Ürün sayfası ziyaret sayısı / süresi</td></tr>
+          <tr><td>BounceRates / ExitRates</td><td>Siteyi terk etme davranışı oranları</td></tr>
+          <tr><td>Month, Weekend</td><td>Ziyaretin zamansal bağlamı</td></tr>
+          <tr><td>VisitorType</td><td>Yeni / geri dönen / diğer ziyaretçi</td></tr>
+          <tr><td>Revenue</td><td>Hedef değişken — satın alma gerçekleşti mi?</td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>Sınıf Dağılımı</h3>
+        <div class="bar-row">
+          <span class="fname">Satın Almadı</span>
+          <span class="bar-track"><span class="bar-fill" style="width:100%"></span></span>
+          <span class="fval">10.422</span>
+        </div>
+        <div class="bar-row">
+          <span class="fname">Satın Aldı</span>
+          <span class="bar-track"><span class="bar-fill" style="width:18.3%"></span></span>
+          <span class="fval">1.908</span>
+        </div>
+        <p style="color:var(--text-dim); font-size:13px; margin-top:18px;">
+          Oturumların yalnızca <b style="color:var(--text)">%15.5'i</b> satın alma ile sonuçlanıyor. Bu dengesizlik,
+          modelin eğitiminde <code>class_weight="balanced"</code> kullanılmasının ve değerlendirmede
+          yalnızca doğruluk yerine precision/recall dengesine bakılmasının gerekçesidir. Veri setinde eksik
+          (null) değer bulunmamaktadır.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="degerlendirme">
+  <div class="wrap">
+    <p class="section-num">03</p>
+    <h2>Model Değerlendirmesi</h2>
+    <p class="intro">Test setindeki 2.466 oturum üzerinde ölçülen performans metrikleri.</p>
+
+    <div class="grid-3" style="margin-bottom:28px;">
+      <div class="panel metric-card"><div class="num">83.2%</div><div class="label">Doğruluk (Accuracy)</div></div>
+      <div class="panel metric-card"><div class="num">85.6%</div><div class="label">Recall — Satın Alan</div><div class="sub">azınlık sınıfını yakalama gücü</div></div>
+      <div class="panel metric-card"><div class="num">47.7%</div><div class="label">Precision — Satın Alan</div><div class="sub">bilinçli olarak recall lehine düşürüldü</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>ROC Eğrisi — AUC: 0.916</h3>
+        <div class="roc-wrap" id="roc-chart"></div>
+      </div>
+      <div class="panel">
+        <h3>Karmaşıklık Matrisi (Confusion Matrix)</h3>
+        <div class="cm-grid">
+          <div></div>
+          <div class="cm-head">Tahmin: Almadı</div>
+          <div class="cm-head">Tahmin: Aldı</div>
+
+          <div class="cm-lbl">Gerçek: Almadı</div>
+          <div class="cm-cell hit"><b>1725</b>doğru negatif</div>
+          <div class="cm-cell"><b>359</b>yanlış pozitif</div>
+
+          <div class="cm-lbl">Gerçek: Aldı</div>
+          <div class="cm-cell"><b>55</b>yanlış negatif</div>
+          <div class="cm-cell hit"><b>327</b>doğru pozitif</div>
+        </div>
+        <p style="color:var(--text-dim); font-size:12.5px; margin-top:16px;">
+          Model, gerçekte satın alacak 382 ziyaretçinin 327'sini (%85.6) doğru şekilde yakalıyor;
+          bunun karşılığında bazı satın almayacak ziyaretçileri de yanlışlıkla "potansiyel alıcı" işaretliyor.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px;">
+      <h3>Özellik Önem Düzeyi (Feature Importance)</h3>
+      <div id="feature-chart"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="demo">
+  <div class="wrap">
+    <p class="section-num">04</p>
+    <h2>Canlı Çıkarım (Live Inference)</h2>
+    <p class="intro">
+      Aşağıdaki değerleri kendi senaryonu için ayarla — model, eğitimdeki karar ağacının birebir aynısını
+      bu sayfada JavaScript olarak çalıştırır. Hiçbir veri bir sunucuya gönderilmez.
+    </p>
+
+    <div class="panel">
+      <form class="infer-grid" id="infer-form">
+        <div>
+          <div class="field">
+            <label for="PageValues">Sayfa Değeri (PageValues) <span class="val" id="v-PageValues">18.5</span></label>
+            <input type="range" id="PageValues" min="0" max="120" step="0.5" value="18.5" />
+          </div>
+          <div class="field">
+            <label for="ProductRelated_Duration">Ürün Sayfasında Geçirilen Süre (sn) <span class="val" id="v-ProductRelated_Duration">540</span></label>
+            <input type="range" id="ProductRelated_Duration" min="0" max="2000" step="10" value="540" />
+          </div>
+          <div class="field">
+            <label for="ProductRelated">Ürün Sayfası Ziyaret Adedi <span class="val" id="v-ProductRelated">22</span></label>
+            <input type="range" id="ProductRelated" min="0" max="120" step="1" value="22" />
+          </div>
+          <div class="field">
+            <label for="ExitRates">Çıkış Oranı — Exit Rate (%) <span class="val" id="v-ExitRates">2.1</span></label>
+            <input type="range" id="ExitRates" min="0" max="20" step="0.1" value="2.1" />
+          </div>
+          <div class="field">
+            <label for="BounceRates">Hemen Çıkma Oranı — Bounce Rate (%) <span class="val" id="v-BounceRates">1.0</span></label>
+            <input type="range" id="BounceRates" min="0" max="20" step="0.1" value="1.0" />
+          </div>
+        </div>
+        <div>
+          <div class="field">
+            <label for="Administrative_Duration">İdari Sayfa Süresi (sn) <span class="val" id="v-Administrative_Duration">40</span></label>
+            <input type="range" id="Administrative_Duration" min="0" max="600" step="5" value="40" />
+          </div>
+          <div class="field">
+            <label for="Administrative">İdari Sayfa Adedi <span class="val" id="v-Administrative">2</span></label>
+            <input type="range" id="Administrative" min="0" max="27" step="1" value="2" />
+          </div>
+          <div class="field">
+            <label for="Informational_Duration">Bilgi Sayfası Süresi (sn) <span class="val" id="v-Informational_Duration">10</span></label>
+            <input type="range" id="Informational_Duration" min="0" max="400" step="5" value="10" />
+          </div>
+          <div class="field">
+            <label for="Month">Ziyaret Ayı</label>
+            <select id="Month"></select>
+          </div>
+          <div class="field checkbox-field">
+            <input type="checkbox" id="Weekend" />
+            <label for="Weekend">Hafta sonu ziyareti</label>
+          </div>
+          <button type="submit" class="infer-btn">MODELİ ÇALIŞTIR →</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" style="margin-top:20px;">
+      <div class="result-panel">
+        <div class="gauge-wrap" id="gauge"></div>
+        <div class="gauge-sub">Satın alma olasılığı</div>
+        <div class="verdict-badge" id="verdict">—</div>
+        <div class="result-meta" id="result-meta">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sinirlar">
+  <div class="wrap">
+    <p class="section-num">05</p>
+    <h2>Sınırlar ve Sorumlu Kullanım</h2>
+    <ul class="limit-list">
+      <li><b style="color:var(--text)">Zamansal geçerlilik:</b> Veri seti belirli bir yıla ait; güncel tüketici davranışını yansıtmayabilir.</li>
+      <li><b style="color:var(--text)">Sınıf dengesizliği:</b> Model bilinçli olarak recall'u önceliklendirdi; precision daha düşük.</li>
+      <li><b style="color:var(--text)">Tek algoritma:</b> Yalnızca Karar Ağacı denendi; Random Forest/XGBoost karşılaştırması yapılmadı.</li>
+      <li><b style="color:var(--text)">Nedensellik değil, korelasyon:</b> Yüksek PageValues satın almayı "öngörür", garanti etmez.</li>
+      <li><b style="color:var(--text)">Coğrafi/kültürel kapsam:</b> Veri seti tek bir pazara ait; farklı pazarlarda genellenmeyebilir.</li>
+      <li><b style="color:var(--text)">Üretime hazır değil:</b> Gerçek kullanım öncesi güncel veriyle yeniden eğitim ve izleme (monitoring) gerekir.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" style="border-bottom:none;">
+  <div class="wrap">
+    <p class="section-num">06</p>
+    <h2>Atıf (Citation)</h2>
+    <div class="citation">@dataset{sakar2019online,
+  title   = {Online Shoppers Purchasing Intention Dataset},
+  author  = {Sakar, C.O. and Polat, S.O. and Katircioglu, M. and Kastro, Y.},
+  year    = {2019},
+  journal = {Neural Computing and Applications},
+  volume  = {31},
+  pages   = {6893--6908}
+}</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="fine">© <span id="year"></span> · Eğitim amaçlı model kartı · MIT Lisansı</div>
+    <div class="footer-links">
+      <a href="index.html">Mağaza Demosu ↗</a>
+      <a href="https://github.com/" target="_blank" rel="noopener">GitHub Reposu ↗</a>
+      <a href="notebook/online_shoppers_intention_analiz.ipynb" target="_blank" rel="noopener">Jupyter Notebook ↗</a>
+    </div>
+  </div>
+</footer>
+
+<script src="model.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
